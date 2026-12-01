@@ -1,6 +1,13 @@
 import html
+import mimetypes
 
 import streamlit as st
+
+# 사진들을 코드로 바꿔 둔 파일(images_data.py)을 불러와요. 없어도 오류 없이 실행돼요.
+try:
+    from images_data import IMAGES
+except ImportError:
+    IMAGES = {}
 
 st.set_page_config(page_title="송이모지 이벤트", page_icon="💗", layout="centered")
 
@@ -18,15 +25,15 @@ FEATURES = [
     ("💬", "소통이 매우 활발하며 애송이분들과 관리진 모두 먼저 친근하게 다가와 적응이 매우 쉬움 .ᐟ", ""),
     ("🏆", "디스보드·디코올 이모지 서버 후기 1등, 서버 내 후기 10000+로 증명된 퀄리티 자랑 .ᐟ", ""),
 ]
-# 이미지 불러오는 방법
-# 기본: 저장소의 static 폴더에서 불러와요 (.streamlit/config.toml 파일이 있어야 해요)
-# 그래도 이미지가 안 보이면 깃허브 raw 주소를 적어 주세요. 예: "https://raw.githubusercontent.com/내아이디/저장소이름/main/static/"
+# 이미지는 images_data.py 안에 들어 있는 것을 먼저 쓰고, 거기에 없는 이미지만 아래 주소에서 찾아요.
+# (새 이미지를 https 주소로 직접 적어도 되고, 깃허브 raw 주소를 아래에 적어도 돼요.)
+# 예: "https://raw.githubusercontent.com/내아이디/저장소이름/main/static/"
 IMAGE_BASE_URL = ""
-HERO_IMAGE = "song-emoji.gif"  # 히어로(맨 위) 배경 이미지 - static 폴더 안의 파일 이름
+HERO_IMAGE = "song-emoji.gif"  # 히어로(맨 위) 배경 이미지 이름
 LED_TEXT = "💗 송이모지에 오신 걸 환영해요! 편하게 놀다 가세요 💗"  # 상단 LED 간판에 흘러가는 환영 문구
 # 시리즈 배너 구역: (아이콘, 구역 이름, [묶음들])
 # 묶음 하나 = (배너 이미지 목록, 배너 소개 문구 목록) - 소개의 첫 줄은 크게, 나머지 줄은 작게 보여요
-# 이미지는 static 폴더 안의 파일 경로(예: banners/a.gif)나 https 주소를 적어요. 묶음을 비워 두면 '준비 중'으로 보여요.
+# 이미지는 images_data.py 안의 이름(예: banners/a.gif)이나 https 주소를 적어요. 묶음을 비워 두면 '준비 중'으로 보여요.
 SERIES = [
     ("🧽", "스폰지밥", []),
     ("🌀", "우연운명필연", []),
@@ -107,9 +114,12 @@ def clean(text):
 
 
 def img_url(value):
-    # https 주소는 그대로, 파일 이름은 static 폴더(또는 IMAGE_BASE_URL) 기준 주소로 바꿔요.
+    # https 주소는 그대로, images_data.py에 있는 이미지는 코드 속 데이터로, 나머지는 IMAGE_BASE_URL 기준 주소로 바꿔요.
     if value.startswith(("http://", "https://", "data:")):
         return value
+    if value in IMAGES:
+        mime = mimetypes.guess_type(value)[0] or "image/gif"
+        return "data:{};base64,{}".format(mime, IMAGES[value])
     base = IMAGE_BASE_URL.rstrip("/") + "/" if IMAGE_BASE_URL else "app/static/"
     return base + value.lstrip("/")
 
