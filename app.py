@@ -154,6 +154,22 @@ border-bottom:4px solid;border-image:linear-gradient(90deg,#9ccaff,#ffb6cf,#ffd1
 .sg-home,.sg-page:target{animation:pagein .35s ease-out}
 @keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sg-home,.sg-page:target{animation:none}}
+.sg-burgerwrap{display:flex}
+.sg-burger{display:grid;place-content:center;gap:5px;width:46px;height:46px;border-radius:14px;background:#fff;border:2px solid #f6c9d9;box-shadow:0 3px 0 #f6c9d9}
+.sg-burger i{display:block;width:22px;height:3px;border-radius:3px;background:#b0124f}
+.sg-burger:hover{background:#ffd166}
+.sg-close{display:none}
+.sg:has(#menu:target) .sg-burger:not(.sg-close){display:none}
+.sg:has(#menu:target) .sg-close{display:grid}
+.sg-close i:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.sg-close i:nth-child(2){opacity:0}
+.sg-close i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.sg-panel{display:none}
+.sg-panel:target{display:flex;position:fixed;top:68px;left:0;right:0;bottom:0;z-index:999980;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;
+background-color:#fff3f7;background-image:radial-gradient(#f6c9d9 1.4px,transparent 1.4px);background-size:26px 26px;animation:pagein .25s ease-out}
+.sg-panel a{display:flex;align-items:center;justify-content:center;width:min(86%,380px);padding:16px 24px;border-radius:22px;background:#fff;border:2px solid #f6c9d9;box-shadow:0 6px 0 #f6c9d9;
+color:#b0124f !important;font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:1.5rem;transition:transform .15s,background .15s}
+.sg-panel a:hover{background:#ffd166;transform:translateY(-3px)}
 .sg-lights{position:fixed;top:68px;left:0;right:0;height:34px;z-index:999989;pointer-events:none;
 background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='34'><path d='M0 4Q15 16 30 4T60 4' fill='none' stroke='%23ff8fb3' stroke-opacity='.9'/><path d='M15 11c-1-3-6-2-5 2 1 2 5 5 5 5s4-3 5-5c1-4-4-5-5-2z' fill='%23ffd166'/><path d='M45 11c-1-3-6-2-5 2 1 2 5 5 5 5s4-3 5-5c1-4-4-5-5-2z' fill='%23ff4d88'/></svg>") repeat-x}
 .sg-hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:clamp(480px,46vw,720px);overflow:hidden;background:__HERO_BG__;
@@ -325,9 +341,14 @@ BODY = """
 <div class="sg">
 <div class="sg-nav">
 <a class="sg-brand" href="#home"><span class="mark">🍄</span><span><b>__NAME__</b><small>SONGEMOJI</small></span></a>
-<div class="sg-menu"><a href="#home">홈</a><a href="#events">이벤트</a><a href="#works">작품</a></div>
+<div class="sg-burgerwrap"><a class="sg-burger" href="#menu" aria-label="메뉴 열기"><i></i><i></i><i></i></a><a class="sg-burger sg-close" href="#home" aria-label="메뉴 닫기"><i></i><i></i><i></i></a></div>
 </div>
 <div class="sg-lights"></div>
+<div class="sg-panel" id="menu">
+<a href="#home">홈</a>
+<a href="#events">이벤트</a>
+<a href="#works">작품</a>
+</div>
 <div class="sg-home" id="home">
 <div class="sg-hero">
 __FLOATING__
